@@ -1,3 +1,19 @@
+udeck (1.2-1) stonking; urgency=medium
+
+  * Port to Ubuntu 26.10 (Stonking Stingray).
+  * Update VM test target to 26.10.
+  * Depend on dbus-broker explicitly: 26.10 switches the default system and
+    session bus from dbus-daemon to dbus-broker, and dbus moves to universe.
+  * Ship the GRUB kernel-flag snippet: src/etc/default/grub.d/10-udeck.cfg
+    was present in src/ but missing from debian/udeck.install.
+  * Fix postrm purge: remove the Steam keyring from /usr/share/keyrings
+    (where preinst installs it) instead of /etc/apt/keyrings.
+  * Setup script: fetch the Steam .deb with curl instead of wget (wget is
+    not guaranteed to be preinstalled on a fresh 26.10 image).
+  * Bump Standards-Version to 4.7.4.1.
+
+ -- udeck contributors <udeck@localhost>  Wed, 23 Dec 2026 12:00:00 +0000
+
 udeck (1.1-1) resolute; urgency=medium
 
   * Port to Ubuntu 26.04 (Resolute Raccoon).

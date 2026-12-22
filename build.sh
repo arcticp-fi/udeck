@@ -24,10 +24,10 @@ dpkg-buildpackage -us -uc -b
 
 echo ""
 echo "=== Build complete ==="
-echo "Package is located in the parent directory: ../udeck_1.1-1_all.deb"
+echo "Package is located in the parent directory: ../udeck_1.2-1_all.deb"
 echo ""
 echo "To install:"
-echo "  sudo apt install -y ../udeck_1.1-1_all.deb"
+echo "  sudo apt install -y ../udeck_1.2-1_all.deb"
 echo ""
 echo "To remove (reverts all config changes):"
 echo "  sudo apt remove udeck"

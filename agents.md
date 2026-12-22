@@ -3,7 +3,7 @@
 Welcome to the `udeck` project! This file provides context and instructions to help AI coding agents work efficiently on this codebase.
 
 ## Dev Environment Tips
-- This project builds a Debian package (`.deb`) designed for Ubuntu systems (specifically targeting Resolute Raccoon / Ubuntu 26.04).
+- This project builds a Debian package (`.deb`) designed for Ubuntu systems (specifically targeting Stonking Stingray / Ubuntu 26.10).
 - The repository structure is split into three main areas:
   - `src/`: Files to be placed on the root filesystem (e.g., `/usr/bin`, `/etc`).
   - `debian/`: Debian packaging configuration (`control`, `changelog`, `postinst`, `rules`).

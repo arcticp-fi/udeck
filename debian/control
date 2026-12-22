@@ -3,7 +3,7 @@ Section: misc
 Priority: optional
 Maintainer: udeck contributors <udeck@localhost>
 Build-Depends: debhelper-compat (= 13)
-Standards-Version: 4.6.2
+Standards-Version: 4.7.4.1
 
 Package: udeck
 Architecture: all
@@ -16,6 +16,7 @@ Depends: gamescope,
          build-essential,
          gir1.2-gtk-3.0,
          curl,
+         dbus-broker,
          gdm3,
          libfuse2t64,
          libhidapi-hidraw0,

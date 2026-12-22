@@ -9,13 +9,17 @@ Two things live here: a **ready-to-install `.deb` package** for end users, and *
 
 ### Prerequisites
 
-- A fresh installation of **Ubuntu 26.04** on your target device.
+- A fresh installation of **Ubuntu 26.10** (Stonking Stingray) on your target device.
+
+  > Upgrading an existing 26.04 install also works, except on systems with
+  > TPM-backed full-disk encryption, which Canonical plans to unblock during
+  > the 26.10 lifecycle.
 
 ### Installing via the `.deb` package (recommended)
 
 ```bash
-bash build.sh                                      # builds ../ubuntu-handheld_1.0-1_all.deb
-sudo apt install ../ubuntu-handheld_1.0-1_all.deb  # installs everything
+bash build.sh                                      # builds ../udeck_1.2-1_all.deb
+sudo apt install ../udeck_1.2-1_all.deb            # installs everything
 ```
 
 Reboot. The system boots directly into the Steam Gamepad UI.
@@ -55,8 +59,8 @@ The system restarts the display manager and auto-logs you into SteamOS.
 ### How to fully uninstall
 
 ```bash
-sudo apt remove ubuntu-handheld       # reverts GDM config, removes services
-sudo apt purge ubuntu-handheld        # also removes HHD, /opt/hhd, desktop shortcut
+sudo apt remove udeck                 # reverts GDM config, removes services
+sudo apt purge udeck                  # also removes HHD, /opt/hhd, desktop shortcut
 ```
 
 The `postrm` script restores the original `/etc/gdm3/custom.conf` from a backup taken at install time.
@@ -74,7 +78,7 @@ sudo snap install multipass
 scripts/test-in-vm.sh
 ```
 
-Spins up a fresh Ubuntu 26.04 container and runs the setup script through a suite of edge-case tests.
+Spins up a fresh Ubuntu 26.10 container and runs the setup script through a suite of edge-case tests.
 
 ### How to contribute HHD to Ubuntu universe (MOTU)
 
@@ -118,13 +122,15 @@ The `upstream/hhd-pkg/` directory contains a complete Debian source package for 
 ├── src/                            # static payloads shipped in the .deb
 │   ├── etc/apt/sources.list.d/
 │   │   └── steam.list
+│   ├── etc/default/grub.d/
+│   │   └── 10-udeck.cfg
 │   ├── usr/bin/steamos-session-select
 │   ├── usr/bin/steamos-session
 │   └── usr/share/wayland-sessions/steamos.desktop
 ├── debian/                         # MOTU-standard Debian package source files
 │   ├── control                     # package metadata + deps
 │   ├── rules                       # debhelper build rules
-│   ├── ubuntu-handheld.install     # maps src/ contents into the package
+│   ├── udeck.install               # maps src/ contents into the package
 │   ├── preinst                     # adds Valve APT repo + GPG key
 │   ├── postinst                    # configures GDM, polkit, HHD, services
 │   └── postrm                      # full revert on remove/purge
@@ -147,7 +153,7 @@ The `upstream/hhd-pkg/` directory contains a complete Debian source package for 
 | `/etc/apt/sources.list.d/steam.list` | Valve Steam APT repository |
 | `/opt/hhd/venv/` | Isolated Python venv for HHD |
 | `/opt/hhd/hhd-ui.AppImage` | HHD overlay UI |
-| `/var/lib/ubuntu-handheld/` | State directory (holds GDM config backup) |
+| `/var/lib/udeck/` | State directory (holds GDM config backup) |
 
 ### Notable dependencies
 

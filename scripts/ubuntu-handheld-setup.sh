@@ -34,7 +34,8 @@ echo "[1/4] Installing system dependencies via APT..."
 apt-get update
 apt-get install -y software-properties-common
 
-# Enable necessary repositories for gamescope (universe) and steam (multiverse)
+# Enable necessary repositories (gamescope is in multiverse on 26.10;
+# acpi-call-dkms, sxhkd and friends live in universe)
 add-apt-repository -y universe
 add-apt-repository -y multiverse
 
@@ -45,7 +46,7 @@ dpkg --add-architecture i386
 apt-get update
 
 # Install required packages (from standard repos, avoiding pipx)
-# Note: Ubuntu 26.04 (Resolute Raccoon) has good support for gamescope natively
+# Note: Ubuntu 26.10 (Stonking Stingray) has good support for gamescope natively
 # Use steam-installer which is commonly the package name on ubuntu, or just steam using the multiverse repo.
 # Some environments use steam-installer instead of steam.
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
@@ -70,7 +71,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 echo "[1.5/4] Installing Official Steam (preventing Snap confinement issues)..."
 # Ubuntu's 'steam' and 'steam-installer' default to the Snap version which heavily breaks Gamescope
-wget -qO /tmp/steam.deb "https://repo.steampowered.com/steam/archive/precise/steam_latest.deb"
+curl -sL "https://repo.steampowered.com/steam/archive/precise/steam_latest.deb" -o /tmp/steam.deb
 # Use apt context to resolve dependencies of the deb cleanly
 apt-get install -y /tmp/steam.deb
 rm /tmp/steam.deb
@@ -271,7 +272,7 @@ echo "Downloading HHD-UI AppImage..."
 curl -sL https://github.com/hhd-dev/hhd-ui/releases/latest/download/hhd-ui.AppImage -o /opt/hhd/hhd-ui.AppImage
 chmod +x /opt/hhd/hhd-ui.AppImage
 
-# Create a robust wrapper to bypass Ubuntu 24.04+ AppArmor namespace restrictions (still needed on 26.04)
+# Create a robust wrapper to bypass Ubuntu 24.04+ AppArmor namespace restrictions (still needed on 26.10)
 cat << 'EOF' > /usr/bin/hhd-ui
 #!/bin/bash
 exec /opt/hhd/hhd-ui.AppImage --no-sandbox "$@"

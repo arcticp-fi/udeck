@@ -62,10 +62,10 @@ Fix any `E:` (error) and `W:` (warning) lintian tags before submitting.
 
 ```bash
 # Set up sbuild if you haven't already
-mk-sbuild --arch=amd64 oracular   # or the current Ubuntu release
+mk-sbuild --arch=amd64 stonking   # or the current Ubuntu release
 
 # Build in the clean chroot
-sbuild --dist=oracular ../hhd_4.1.8-1.dsc
+sbuild --dist=stonking ../hhd_4.1.8-1.dsc
 
 # Run autopkgtests
 autopkgtest ../hhd_4.1.8-1.dsc -- null

@@ -7,7 +7,7 @@ set -e
 # Multipass VM Integration Suite for the udeck Debian package.
 # This script:
 # 1. Triggers the local build of the .deb package.
-# 2. Spins up an isolated Ubuntu 26.04 container.
+# 2. Spins up an isolated Ubuntu 26.10 container.
 # 3. Installs the package and asserts all config states (HHD, GDM, polkit).
 # 4. Removes the package and asserts clean configuration reversion.
 # 5. Purges the package and asserts complete system sanitation.
@@ -45,8 +45,8 @@ echo " VM Name: $VM_NAME"
 echo " Package Payload: $DEB_FILE"
 echo "========================================================="
 
-echo "[2/7] Launching Ubuntu 26.04 Virtual Machine..."
-multipass launch 26.04 --name "$VM_NAME" --cpus 2 --memory 2G --disk 10G
+echo "[2/7] Launching Ubuntu 26.10 Virtual Machine..."
+multipass launch 26.10 --name "$VM_NAME" --cpus 2 --memory 2G --disk 10G
 
 # Cleanup routine
 cleanup() {

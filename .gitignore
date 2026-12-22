@@ -1,6 +1,14 @@
 # Built .deb packages
 *.deb
 
+# Stray dpkg-buildpackage artefacts inside debian/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+debian/debhelper-build-stamp
+debian/*.debhelper.log
+debian/udeck/
+
 # Stray SSH connection artefacts
 legion@*
 
