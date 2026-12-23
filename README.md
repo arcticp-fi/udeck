@@ -97,7 +97,7 @@ Immutable distributions like Bazzite are great appliances but are restrictive fo
 | Event | Mechanism |
 |---|---|
 | Boot | `steamos-autologin-reset.service` sets AccountsService session to `steamos` before GDM starts; GDM auto-logs in |
-| Switch to Desktop | Steam calls `/usr/bin/steamos-session-select` → sets session to `ubuntu` → `loginctl terminate-session` |
+| Switch to Desktop | Steam calls `/usr/bin/steamos-session-select` → sets session to `ubuntu` → `systemctl restart gdm3` (polkit rule, no password) → GDM autologin lands on the Ubuntu Wayland session |
 | Return to Gaming Mode | Desktop shortcut → `busctl` sets session to `steamos` → `systemctl restart gdm3` (polkit rule, no password) |
 
 ### Why pip-in-venv for HHD?

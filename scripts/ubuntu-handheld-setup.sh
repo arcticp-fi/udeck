@@ -138,13 +138,17 @@ EOF
 cat << 'EOF' > /usr/bin/steamos-session-select
 #!/bin/bash
 # Called by Steam when user clicks "Switch to Desktop".
-# Sets AccountsService session to ubuntu, then terminates the Gamescope session.
-# GDM auto-login will log back in to the ubuntu desktop.
+# Sets AccountsService session to ubuntu (legacy XSession + the Session
+# property GDM 51+ reads), then restarts GDM so AutomaticLogin comes back
+# up directly in the Ubuntu Wayland session. GDM only runs AutomaticLogin
+# once per daemon lifetime, and the greeter TimedLogin fallback is broken
+# in gdm3 51.0-0ubuntu1.3 (LP: #2191148), hence the restart.
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
     org.freedesktop.Accounts.User SetXSession s "ubuntu"
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
     org.freedesktop.Accounts.User SetSession s "ubuntu"
-pkill gamescope
+sleep 1
+systemctl restart gdm3 2>/dev/null || systemctl restart gdm 2>/dev/null || pkill -9 gamescope
 EOF
 chmod +x /usr/bin/steamos-session-select
 

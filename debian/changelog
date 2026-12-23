@@ -1,3 +1,24 @@
+udeck (1.2-2) stonking; urgency=medium
+
+  * Fix switching to desktop mode landing on a console/greeter instead of
+    the Ubuntu Wayland session:
+    - steamos-session-select now restarts gdm3 (polkit-authorized, same
+      mechanism as the "Return to Gaming Mode" shortcut) so GDM's
+      AutomaticLogin fires again with the saved ubuntu session. GDM only
+      performs AutomaticLogin once per daemon lifetime, so the previous
+      "pkill -9 gamescope" relied on the greeter TimedLogin path, which
+      gdm3 51.0-0ubuntu1.3 refuses with "Autologin not permitted"
+      (LP: #2191148; fixed only in 51.0-0ubuntu1.4+).
+    - Set GDM FallbackSession=ubuntu so an unresolvable saved session
+      falls back to the Ubuntu desktop instead of GDM's alphabetical
+      session-directory scan (which would pick the greeter session).
+  * Depend on ubuntu-session: it provides
+    /usr/share/wayland-sessions/ubuntu.desktop, the session selected by
+    "Switch to Desktop"; previously it was only pulled in via Recommends.
+  * README: document the actual desktop-switch mechanism.
+
+ -- udeck contributors <udeck@localhost>  Wed, 23 Dec 2026 17:32:46 +0200
+
 udeck (1.2-1) stonking; urgency=medium
 
   * Port to Ubuntu 26.10 (Stonking Stingray).

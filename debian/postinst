@@ -54,6 +54,10 @@ AutomaticLogin=${TARGET_USER}
 TimedLoginEnable=True
 TimedLogin=${TARGET_USER}
 TimedLoginDelay=3
+# GDM 51+: when the saved session cannot be resolved, fall back to the
+# Ubuntu desktop instead of GDM's alphabetical session-directory scan,
+# which would otherwise pick the GDM greeter session first.
+FallbackSession=ubuntu
 
 [security]
 

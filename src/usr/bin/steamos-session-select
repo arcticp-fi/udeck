@@ -2,10 +2,21 @@
 # steamos-session-select - Called by Steam when user clicks "Switch to Desktop"
 # Installed by udeck package to /usr/bin/steamos-session-select
 
-# Sets AccountsService session to ubuntu, then terminates the Gamescope session.
-# GDM auto-login will log back in to the ubuntu desktop.
+# Sets the AccountsService session to ubuntu (both the legacy XSession
+# property and the Session property read by GDM 51+), then restarts GDM so
+# its autologin comes back up directly in the Ubuntu Wayland session.
+#
+# Why restart gdm3 instead of just killing gamescope: GDM performs
+# AutomaticLogin only once per daemon lifetime, so after the autologin
+# session dies, re-login would depend on the greeter TimedLogin countdown -
+# which gdm3 51.0-0ubuntu1.3 refuses with "Autologin not permitted"
+# (LP: #2191148, fixed only in 51.0-0ubuntu1.4+). A fresh gdm3 daemon runs
+# AutomaticLogin again immediately. The restart is allowed without a
+# password via /etc/polkit-1/rules.d/50-gdm-restart.rules - the same
+# mechanism the "Return to Gaming Mode" desktop shortcut already uses.
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
     org.freedesktop.Accounts.User SetXSession s "ubuntu"
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
     org.freedesktop.Accounts.User SetSession s "ubuntu"
-pkill -9 gamescope
+sleep 1
+systemctl restart gdm3 2>/dev/null || systemctl restart gdm 2>/dev/null || pkill -9 gamescope
