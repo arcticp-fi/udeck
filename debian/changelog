@@ -1,3 +1,16 @@
+udeck (1.2-3) stonking; urgency=medium
+
+  * Remove the TimedLogin* greeter configuration. It has been vestigial
+    since 1.2-2 (desktop switching restarts gdm3 instead of relying on a
+    timed re-login), and a 3 s TimedLogin amplifies any session crash --
+    e.g. a gamescope failure -- into an endless re-login loop instead of
+    landing on a stable greeter. AutomaticLogin is unaffected: gdm3's
+    autologin validation only consults AutomaticLoginEnable/AutomaticLogin
+    (upstream 605417dc8; see LP: #2191148), which udeck still sets.
+  * Update steamos-session-select and setup-script comments to match.
+
+ -- udeck contributors <udeck@localhost>  Wed, 23 Dec 2026 22:50:45 +0200
+
 udeck (1.2-2) stonking; urgency=medium
 
   * Fix switching to desktop mode landing on a console/greeter instead of

@@ -44,16 +44,18 @@ configure)
         apt-get install -y steam-launcher steam-libs-amd64 steam-libs-i386
     '
 
-    # ---- GDM: automatic & timed login --------------------------------------------
+    # ---- GDM: automatic login ------------------------------------------------------
+    # Deliberately no TimedLogin* entries: vestigial since 1.2-2 (desktop
+    # switching restarts gdm3), and a 3 s TimedLogin turns any session crash
+    # into an endless re-login loop -- without it, a crash lands on a stable
+    # greeter. gdm3's autologin validation only consults AutomaticLogin*
+    # settings (LP: #2191148), so AutomaticLogin is unaffected.
     tee /etc/gdm3/custom.conf > /dev/null << GDMEOF
 # GDM configuration storage
 # Managed by udeck package -- remove package to revert
 [daemon]
 AutomaticLoginEnable=True
 AutomaticLogin=${TARGET_USER}
-TimedLoginEnable=True
-TimedLogin=${TARGET_USER}
-TimedLoginDelay=3
 # GDM 51+: when the saved session cannot be resolved, fall back to the
 # Ubuntu desktop instead of GDM's alphabetical session-directory scan,
 # which would otherwise pick the GDM greeter session first.

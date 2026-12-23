@@ -141,8 +141,10 @@ cat << 'EOF' > /usr/bin/steamos-session-select
 # Sets AccountsService session to ubuntu (legacy XSession + the Session
 # property GDM 51+ reads), then restarts GDM so AutomaticLogin comes back
 # up directly in the Ubuntu Wayland session. GDM only runs AutomaticLogin
-# once per daemon lifetime, and the greeter TimedLogin fallback is broken
-# in gdm3 51.0-0ubuntu1.3 (LP: #2191148), hence the restart.
+# once per daemon lifetime, hence the restart -- a plain session exit would
+# just land on the greeter. (The 3 s TimedLogin that used to mask this was
+# removed in 1.2-3: it turned any session crash into an endless re-login
+# loop.)
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
     org.freedesktop.Accounts.User SetXSession s "ubuntu"
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
@@ -161,14 +163,16 @@ chmod 0440 /etc/sudoers.d/steamos-desktop-switch
 # Write GDM config with tee so AutomaticLogin is always set correctly.
 # Using sed against the default file is unreliable -- the keys are commented out
 # and the regex never matches, leaving AutomaticLogin blank.
+# Deliberately no TimedLogin* entries: vestigial since 1.2-2 (desktop
+# switching restarts gdm3), and a 3 s TimedLogin turns any session crash
+# into an endless re-login loop -- without it, a crash lands on a stable
+# greeter. gdm3's autologin validation only consults AutomaticLogin*
+# settings (LP: #2191148), so AutomaticLogin is unaffected.
 tee /etc/gdm3/custom.conf > /dev/null << GDMEOF
 # GDM configuration storage
 [daemon]
 AutomaticLoginEnable=True
 AutomaticLogin=$TARGET_USER
-TimedLoginEnable=True
-TimedLogin=$TARGET_USER
-TimedLoginDelay=3
 
 [security]
 

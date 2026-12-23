@@ -7,13 +7,14 @@
 # its autologin comes back up directly in the Ubuntu Wayland session.
 #
 # Why restart gdm3 instead of just killing gamescope: GDM performs
-# AutomaticLogin only once per daemon lifetime, so after the autologin
-# session dies, re-login would depend on the greeter TimedLogin countdown -
-# which gdm3 51.0-0ubuntu1.3 refuses with "Autologin not permitted"
-# (LP: #2191148, fixed only in 51.0-0ubuntu1.4+). A fresh gdm3 daemon runs
-# AutomaticLogin again immediately. The restart is allowed without a
-# password via /etc/polkit-1/rules.d/50-gdm-restart.rules - the same
-# mechanism the "Return to Gaming Mode" desktop shortcut already uses.
+# AutomaticLogin only once per daemon lifetime, so a plain session exit
+# would land on the greeter and wait for a manual login. (Earlier udeck
+# versions papered over this with a 3 s TimedLogin re-login; it was
+# removed in 1.2-3 because it turned any session crash into an endless
+# re-login loop.) A fresh gdm3 daemon runs AutomaticLogin again
+# immediately. The restart is allowed without a password via
+# /etc/polkit-1/rules.d/50-gdm-restart.rules - the same mechanism the
+# "Return to Gaming Mode" desktop shortcut already uses.
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
     org.freedesktop.Accounts.User SetXSession s "ubuntu"
 busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
