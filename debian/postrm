@@ -24,8 +24,10 @@ remove|purge|failed-upgrade|abort-install|abort-upgrade|disappear)
         systemctl disable --now "hhd@${TARGET_USER}.service" 2>/dev/null || true
     fi
     systemctl disable --now steamos-autologin-reset.service 2>/dev/null || true
+    systemctl disable --now udeck-steam-installer.service 2>/dev/null || true
 
     rm -f /etc/systemd/system/steamos-autologin-reset.service
+    rm -f /etc/systemd/system/udeck-steam-installer.service
     rm -f /etc/systemd/system/hhd@.service
     systemctl daemon-reload
 

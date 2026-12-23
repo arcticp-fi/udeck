@@ -1,3 +1,23 @@
+udeck (1.2-4) stonking; urgency=medium
+
+  * Install Steam via a persistent, self-retrying service
+    (udeck-steam-installer.service + /usr/bin/udeck-steam-installer)
+    instead of the one-shot transient systemd-run unit queued from
+    postinst. The old design silently left systems without Steam when
+    the unit was killed by an immediate reboot, ran before the network
+    was up, or lost the race for the dpkg lock (its fuser-based wait
+    loop also needs psmisc); the SteamOS session then crash-looped on
+    "steam: command not found" -- observed on a Legion Go 2 (94
+    identical cycles in steamos.log). The new unit waits for
+    network-online, lets apt natively block on the dpkg lock
+    (DPkg::Lock::Timeout), retries on failure and on every boot, and is
+    a no-op once /usr/bin/steam exists. postrm disables and removes it.
+  * steamos-session: fail early with a clear journal message when the
+    steam binary is missing, instead of letting gamescope restart-loop
+    and flood steamos.log.
+
+ -- udeck contributors <udeck@localhost>  Wed, 23 Dec 2026 22:56:10 +0200
+
 udeck (1.2-3) stonking; urgency=medium
 
   * Remove the TimedLogin* greeter configuration. It has been vestigial

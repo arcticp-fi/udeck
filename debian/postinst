@@ -31,18 +31,38 @@ configure)
     # ---- Install Official Steam from the Valve APT repo -----------------------
     # The repo config is shipped as a package payload in /etc/apt/sources.list.d/steam.list
     # and the GPG key was added in preinst. apt-get handles it like any other package.
-    # However, because we are currently inside a `dpkg` installation lock, we cannot
-    # synchronously invoke `apt-get install`. We use a transient systemd task to wait and install.
-    echo "udeck: queueing asynchronous installation of steam-launcher and dependency verification..."
-    systemd-run --unit=udeck-steam-installer bash -c '
-        echo "Waiting for dpkg locks to release..."
-        while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 || fuser /var/lib/dpkg/lock >/dev/null 2>&1; do
-            sleep 2
-        done
-        echo "Locks released. Updating repositories to satisfy steamdeps and installing steam-launcher + dependencies..."
-        apt-get update -q
-        apt-get install -y steam-launcher steam-libs-amd64 steam-libs-i386
-    '
+    # We are inside a `dpkg` installation lock, so apt cannot run synchronously
+    # here. Installation happens in a persistent, self-retrying service instead of
+    # the old one-shot transient systemd-run unit: that design silently left
+    # systems without Steam when the unit was killed by an immediate reboot, ran
+    # before the network was up, or lost the race for the dpkg lock (its fuser-
+    # based wait loop also needs psmisc). The SteamOS session then crash-looped
+    # on "steam: command not found" -- observed on a Legion Go 2 (94 identical
+    # cycles in steamos.log). The new unit waits for network-online, lets apt
+    # natively block on the dpkg lock, retries on failure and on every boot, and
+    # is a no-op once /usr/bin/steam exists.
+    cat > /etc/systemd/system/udeck-steam-installer.service << STEAMEOF
+[Unit]
+Description=udeck: Install Steam from the Valve APT repo (retries until present)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/usr/bin/steam
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/udeck-steam-installer
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
+STEAMEOF
+    systemctl daemon-reload
+    systemctl enable udeck-steam-installer.service
+    # Start now, but don't wait: apt must acquire the dpkg lock that this
+    # very dpkg invocation still holds.
+    systemctl start --no-block udeck-steam-installer.service
+    echo "udeck: steam installation service enabled (retries until Steam is installed)."
 
     # ---- GDM: automatic login ------------------------------------------------------
     # Deliberately no TimedLogin* entries: vestigial since 1.2-2 (desktop

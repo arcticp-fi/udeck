@@ -30,4 +30,16 @@ if [ -f "$HOME/.steam/steam/config/loginusers.vdf" ] || [ -f "$HOME/.local/share
     STEAM_FLAGS="-gamepadui -steamos3 -steampal -steamdeck"
 fi
 
+# Fail early with a clear message if Steam is not installed yet (e.g. a fresh
+# install where udeck-steam-installer.service is still working on it, or the
+# network was down). Without this check gamescope restart-loops on
+# "steam: command not found" and floods steamos.log (seen on a Legion Go 2:
+# 94 identical cycles).
+if ! command -v steam >/dev/null 2>&1; then
+    echo "steamos-session: steam binary not found - Steam is not installed yet." >&2
+    echo "steamos-session: see 'systemctl status udeck-steam-installer' and 'journalctl -u udeck-steam-installer'." >&2
+    echo "steamos-session: log into the Ubuntu desktop, then use 'Return to Gaming Mode' once it finishes." >&2
+    exit 1
+fi
+
 exec gamescope -e -f -- bash -c "sxhkd -c \"\$HOME/.config/sxhkd/sxhkdrc\" & steam $STEAM_FLAGS" >> "$HOME/steamos.log" 2>&1

@@ -1,0 +1,33 @@
+#!/bin/bash
+# udeck-steam-installer - installs Steam from the Valve APT repo.
+# Installed by udeck package to /usr/bin/udeck-steam-installer
+#
+# Run by udeck-steam-installer.service (oneshot), which has
+# ConditionPathExists=!/usr/bin/steam and Restart=on-failure: it retries
+# within a boot and on every boot until Steam is present, then goes quiet.
+
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+
+echo "udeck-steam-installer: refreshing package lists..."
+# Tolerate failure here: apt-get update returns non-zero if ANY repo on the
+# system fails (e.g. a broken unrelated PPA), and the remaining repos' lists
+# are still fetched. If the Steam lists truly are missing, the install below
+# fails and the service retries.
+apt-get update -q || echo "udeck-steam-installer: warning: apt-get update reported errors; trying anyway" >&2
+
+echo "udeck-steam-installer: installing steam-launcher + libraries..."
+# apt natively blocks on the dpkg lock here (DPkg::Lock::Timeout), so no
+# fuser/psmisc wait loop is needed -- the lock is held by the dpkg run
+# whose postinst enabled this service.
+apt-get -o DPkg::Lock::Timeout=600 -y \
+    install steam-launcher steam-libs-amd64 steam-libs-i386
+
+# Sanity check: the session needs the steam binary itself. If a future
+# package layout ever changes, fail so the service keeps retrying.
+if [ ! -x /usr/bin/steam ]; then
+    echo "udeck-steam-installer: apt finished but /usr/bin/steam is missing!" >&2
+    exit 1
+fi
+
+echo "udeck-steam-installer: Steam installed successfully."
